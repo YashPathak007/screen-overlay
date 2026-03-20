@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screen Overlay — Settings</title>
+    <link rel="stylesheet" href="settings.css" />
+    <script src="sounds.js"></script>
+</head>
+
+<body>
+    <!-- 3D Perspective Wrapper -->
+    <div class="cyber-viewport">
+        <!-- Interactive 3D Grid Floor -->
+        <div class="cyber-grid"></div>
+
+        <div class="hud-container">
+            <!-- Global CRT & Screen Fx -->
+            <div class="crt-scanlines"></div>
+            <div class="crt-vignette"></div>
+            <div class="crt-flicker"></div>
+
+            <!-- Header -->
+            <header class="hud-header">
+                <div class="sys-decal top-left">
+                    <span class="sys-hex">0x1F2A</span>
+                    <span class="sys-label">// UPLINK ACTIVE</span>
+                </div>
+
+                <div class="hud-sys-info">
+                    CORE_SYSTEM_v5.0.0 <span class="blink">_</span>
+                </div>
+
+                <div class="hud-status-indicator">
+                    <span class="status-dot pulse" id="status-dot"></span>
+                    <span id="status-label" class="glitch-text" data-text="ONLINE">ONLINE</span>
+                </div>
+            </header>
+
+            <div class="hud-layout">
+                <!-- ═══ System Status Console (Left Panel) ═══ -->
+                <aside class="hud-panel hud-status-panel">
+                    <svg class="hud-panel-frame" preserveAspectRatio="none" viewBox="0 0 100 100">
+                        <polygon points="0,0 100,0 100,20 90,30 90,80 100,90 100,100 20,100 0,80" />
+                    </svg>
+
+                    <h2 class="hud-title glitch-hover" data-text="SYS.STAT">SYS.STAT</h2>
+
+                    <!-- Master Power -->
+                    <div class="hud-power-readout">
+                        <div class="power-decal"></div>
+                        <span class="hud-label">CORE POWER</span>
+                        <label class="cyber-toggle">
+                            <input type="checkbox" id="toggle-overlay" />
+                            <span class="cyber-track"></span>
+                            <span class="cyber-thumb"></span>
+                        </label>
+                    </div>
+
+                    <div class="hud-stats-grid">
+                        <div class="hud-stat">
+                            <span class="hud-stat-val" id="stat-elements">0</span>
+                            <span class="hud-stat-lbl">ELEM</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-stat-val cyan" id="stat-active">0</span>
+                            <span class="hud-stat-lbl">ACTV</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-stat-val warn" id="stat-features">0</span>
+                            <span class="hud-stat-lbl">FEAT</span>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Modules -->
+                    <h3 class="hud-subtitle">COMMAND.MODULES</h3>
+                    <nav class="hud-nav" role="navigation" aria-label="HUD Navigation">
+                        <button class="hud-nav-btn active" data-tab="overview">[00_OVERVIEW]</button>
+                        <button class="hud-nav-btn" data-tab="shortcuts">[01_SHORTCUTS]</button>
+                        <button class="hud-nav-btn" data-tab="media">[02_MEDIA_GIFS]</button>
+                        <button class="hud-nav-btn" data-tab="clock">[03_CLOCK]</button>
+                        <button class="hud-nav-btn" data-tab="particles">[04_PARTICLES]</button>
+                        <button class="hud-nav-btn" data-tab="pet">[05_DESKTOP_PET]</button>
+                        <button class="hud-nav-btn" data-tab="annotation">[06_ANNOTATION]</button>
+                        <button class="hud-nav-btn" data-tab="notifications">[07_NOTIFY]</button>
+                    </nav>
+                </aside>
+
+                <!-- ═══ Main Content Area (Right Panel) ═══ -->
+                <main class="hud-panel hud-main-panel">
+                    <svg class="hud-panel-frame" preserveAspectRatio="none" viewBox="0 0 100 100">
+                        <polygon points="0,0 90,0 100,10 100,100 0,100" />
+                    </svg>
+
+                    <div class="hud-content-area">
+                        <canvas id="particle-canvas"></canvas>
+
+                        <!-- ──── Overview Tab ──── -->
+                        <div class="tab-page active" id="tab-overview">
+                            <div class="page-header">
+                                <h2 class="page-title">Overview</h2>
+                                <p class="page-desc">Quick glance at your overlay setup. Toggle the master switch to
+                                    enable
+                                    or
+                                    disable everything at once.</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="row">
+                                    <div class="row-info">
+                                        <span class="row-title">Overlay Power</span>
+                                        <span class="row-desc">Master switch — turns everything on or off</span>
+                                    </div>
+                                    <label class="toggle">
+                                        <input type="checkbox" id="toggle-overlay" />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="stat-elements">2</div>
+                                    <div class="stat-label">Elements</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value green" id="stat-active">2</div>
+                                    <div class="stat-label">Active</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value amber" id="stat-features">0</div>
+                                    <div class="stat-label">Features On</div>
+                                </div>
+                            </div>
+
+                            <div class="hint">
+                                <span class="hint-icon">💡</span>
+                                <span class="hint-text">
+                                    Use <strong>Ctrl+Shift+O</strong> to quickly toggle the overlay from anywhere.
+                                    Navigate the sidebar to customize your elements and effects.
+                                </span>
+                            </div>
+
+                            <div class="hint">
+                                <span class="hint-icon">🎯</span>
+                                <span class="hint-text">
+                                    The overlay is <strong>click-through</strong> — it never blocks your mouse.
+                                    Move your cursor over a GIF to see it dissolve with a pixelated reveal effect.
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ──── Media & GIFs Tab ──── -->
+                        <div class="tab-page" id="tab-media">
+                            <div class="page-header">
+                                <h2 class="page-title">Media & GIFs</h2>
+                                <p class="page-desc">Manage the GIFs and images displayed on your overlay. Control
+                                    visibility, size,
+                                    transparency, and exact screen position for each element.</p>
+                            </div>
+
+                            <div class="hint">
+                                <span class="hint-icon">📌</span>
+                                <span class="hint-text">
+                                    Pick a <strong>corner anchor</strong> ↗ to place each element, then fine-tune with
+                                    <strong>X/Y
+                                        offsets</strong>.
+                                </span>
+                            </div>
+
+                            <!-- Drop Zone -->
+                            <div class="drop-zone" id="drop-zone">
+                                <div class="drop-zone-inner">
+                                    <span class="drop-icon">📂</span>
+                                    <span class="drop-text">Drop a GIF or image here to add</span>
+                                    <span class="drop-hint">or click to browse files</span>
+                                </div>
+                                <input type="file" id="file-input" accept="image/gif,image/png,image/webp,image/jpeg"
+                                    style="display:none;" />
+                            </div>
+
+                            <!-- Cora -->
+                            <div class="card gif-card" data-gif-id="cora">
+                                <div class="gif-preview-area">
+                                    <img src="assets/cora.gif" alt="Cora" />
+                                    <span class="gif-badge">GIF</span>
+                                </div>
+                                <div class="gif-body">
+                                    <div class="row">
+                                        <span class="row-title">Cora</span>
+                                        <label class="toggle sm">
+                                            <input type="checkbox" class="gif-toggle" data-gif="cora" />
+                                            <span class="toggle-track"></span>
+                                            <span class="toggle-thumb"></span>
+                                        </label>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Size</span>
+                                        <div class="slider-track"><input type="range" class="gif-size" data-gif="cora"
+                                                min="50" max="400" value="150" /></div>
+                                        <span class="slider-val size-val" data-gif="cora">150px</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Opacity</span>
+                                        <div class="slider-track"><input type="range" class="gif-opacity"
+                                                data-gif="cora" min="10" max="100" value="100" /></div>
+                                        <span class="slider-val opacity-val" data-gif="cora">100%</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Hue Shift</span>
+                                        <div class="slider-track"><input type="range" class="gif-hue" data-gif="cora"
+                                                min="0" max="360" value="0" /></div>
+                                        <span class="slider-val hue-val" data-gif="cora">0deg</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Blur Filter</span>
+                                        <div class="slider-track"><input type="range" class="gif-blur" data-gif="cora"
+                                                min="0" max="20" value="0" /></div>
+                                        <span class="slider-val blur-val" data-gif="cora">0px</span>
+                                    </div>
+                                    <div class="pos-section">
+                                        <div class="pos-label">Position</div>
+                                        <div class="pos-layout">
+                                            <div class="anchor-grid" data-gif="cora">
+                                                <button class="anchor-btn" data-anchor="top-left">↖</button>
+                                                <button class="anchor-btn" data-anchor="top-right">↗</button>
+                                                <button class="anchor-btn" data-anchor="bottom-left">↙</button>
+                                                <button class="anchor-btn active" data-anchor="bottom-right">↘</button>
+                                            </div>
+                                            <div class="pos-offsets">
+                                                <div class="slider-row">
+                                                    <span class="slider-label">X</span>
+                                                    <div class="slider-track"><input type="range" class="gif-offset-x"
+                                                            data-gif="cora" min="0" max="500" value="20" /></div>
+                                                    <span class="slider-val offset-x-val" data-gif="cora">20px</span>
+                                                </div>
+                                                <div class="slider-row">
+                                                    <span class="slider-label">Y</span>
+                                                    <div class="slider-track"><input type="range" class="gif-offset-y"
+                                                            data-gif="cora" min="0" max="500" value="20" /></div>
+                                                    <span class="slider-val offset-y-val" data-gif="cora">20px</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="gif-delete-btn" data-gif="cora"
+                                        style="margin-top: 12px; width: 100%; padding: 8px; background: rgba(255,71,87,0.12); border: 1px solid rgba(255,71,87,0.25); color: #ff6b81; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; transition: all 0.2s ease;">🗑️
+                                        Remove GIF</button>
+                                </div>
+                            </div>
+
+
+                            <!-- Sad Anime -->
+                            <div class="card gif-card" data-gif-id="sad-anime">
+                                <div class="gif-preview-area">
+                                    <img src="assets/sad-anime.gif" alt="Sad Anime" />
+                                    <span class="gif-badge">GIF</span>
+                                </div>
+                                <div class="gif-body">
+                                    <div class="row">
+                                        <span class="row-title">Sad Anime</span>
+                                        <label class="toggle sm">
+                                            <input type="checkbox" class="gif-toggle" data-gif="sad-anime" />
+                                            <span class="toggle-track"></span>
+                                            <span class="toggle-thumb"></span>
+                                        </label>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Size</span>
+                                        <div class="slider-track"><input type="range" class="gif-size"
+                                                data-gif="sad-anime" min="50" max="400" value="150" /></div>
+                                        <span class="slider-val size-val" data-gif="sad-anime">150px</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Opacity</span>
+                                        <div class="slider-track"><input type="range" class="gif-opacity"
+                                                data-gif="sad-anime" min="10" max="100" value="100" /></div>
+                                        <span class="slider-val opacity-val" data-gif="sad-anime">100%</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Hue Shift</span>
+                                        <div class="slider-track"><input type="range" class="gif-hue"
+                                                data-gif="sad-anime" min="0" max="360" value="0" /></div>
+                                        <span class="slider-val hue-val" data-gif="sad-anime">0deg</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <span class="slider-label">Blur Filter</span>
+                                        <div class="slider-track"><input type="range" class="gif-blur"
+                                                data-gif="sad-anime" min="0" max="20" value="0" /></div>
+                                        <span class="slider-val blur-val" data-gif="sad-anime">0px</span>
+                                    </div>
+                                    <div class="pos-section">
+                                        <div class="pos-label">Position</div>
+                                        <div class="pos-layout">
+                                            <div class="anchor-grid" data-gif="sad-anime">
+                                                <button class="anchor-btn" data-anchor="top-left">↖</button>
+                                                <button class="anchor-btn" data-anchor="top-right">↗</button>
+                                                <button class="anchor-btn" data-anchor="bottom-left">↙</button>
+                                                <button class="anchor-btn active" data-anchor="bottom-right">↘</button>
+                                            </div>
+                                            <div class="pos-offsets">
+                                                <div class="slider-row">
+                                                    <span class="slider-label">X</span>
+                                                    <div class="slider-track"><input type="range" class="gif-offset-x"
+                                                            data-gif="sad-anime" min="0" max="500" value="20" /></div>
+                                                    <span class="slider-val offset-x-val"
+                                                        data-gif="sad-anime">20px</span>
+                                                </div>
+                                                <div class="slider-row">
+                                                    <span class="slider-label">Y</span>
+                                                    <div class="slider-track"><input type="range" class="gif-offset-y"
+                                                            data-gif="sad-anime" min="0" max="500" value="190" /></div>
+                                                    <span class="slider-val offset-y-val"
+                                                        data-gif="sad-anime">190px</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="gif-delete-btn" data-gif="sad-anime"
+                                        style="margin-top: 12px; width: 100%; padding: 8px; background: rgba(255,71,87,0.12); border: 1px solid rgba(255,71,87,0.25); color: #ff6b81; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; transition: all 0.2s ease;">🗑️
+                                        Remove GIF</button>
+                                </div>
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- ──── Particles Tab ──── -->
+                        <div class="tab-page" id="tab-particles">
+                            <div class="page-header">
+                                <h2 class="page-title">Reactive Particle Physics</h2>
+                                <p class="page-desc">Add a layer of floating, glowing particles across your desktop that
+                                    react and
+                                    repel when you move your cursor.</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="row" style="margin-bottom:10px;">
+                                    <div class="row-info">
+                                        <span class="row-title">✨ Enable Particles</span>
+                                        <span class="row-desc">Turn on the interactive physics background layer</span>
+                                    </div>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="toggle-particles" />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+                                <div class="slider-row">
+                                    <span class="slider-label">Amount</span>
+                                    <div class="slider-track"><input type="range" id="particle-count" min="10" max="200"
+                                            value="50" /></div>
+                                    <span class="slider-val" id="particle-count-val">50</span>
+                                </div>
+                                <div class="slider-row">
+                                    <span class="slider-label">Speed/Drift</span>
+                                    <div class="slider-track"><input type="range" id="particle-speed" min="0" max="50"
+                                            value="10" />
+                                    </div>
+                                    <span class="slider-val" id="particle-speed-val">1.0x</span>
+                                </div>
+                                <div class="slider-row">
+                                    <span class="slider-label">Glow Color</span>
+                                    <input type="color" id="particle-color" value="#00f3ff"
+                                        style="background:none; border:none; width:40px; height:30px; cursor:pointer;" />
+                                    <span class="slider-val" id="particle-color-val"
+                                        style="margin-left: 10px;">#00f3ff</span>
+                                </div>
+                            </div>
+
+                            <div class="hint">
+                                <span class="hint-icon">⚙️</span>
+                                <span class="hint-text">Warning: Setting the particle count over 150 may impact
+                                    framerates
+                                    on
+                                    lower-end systems due to physics calculations.</span>
+                            </div>
+                        </div>
+
+
+                        <!-- ──── Clock Tab ──── -->
+                        <div class="tab-page" id="tab-clock">
+                            <div class="page-header">
+                                <h2 class="page-title">Floating Clock</h2>
+                                <p class="page-desc">Keep track of time with a sleek, always-visible digital clock on
+                                    your
+                                    screen.
+                                </p>
+                            </div>
+
+                            <!-- Clock -->
+                            <div class="card">
+                                <div class="row" style="margin-bottom:10px;">
+                                    <div class="row-info">
+                                        <span class="row-title">⏱ Floating Clock</span>
+                                        <span class="row-desc">Always-visible digital clock on your screen</span>
+                                    </div>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="toggle-clock" />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+                                <div class="clock-display" id="clock-display"
+                                    style="font-family: 'Press Start 2P', cursive;">
+                                    00:00:00</div>
+
+                                <!-- Font & Color Settings -->
+                                <div class="row" style="margin-top: 15px;">
+                                    <span class="slider-label" style="flex:1;">Typography</span>
+                                    <select id="clock-font" class="hud-input"
+                                        style="flex:2; background: rgba(0,0,0,0.5); border: 1px solid var(--accent); color: white; padding: 5px; border-radius: 4px; font-family: monospace;">
+                                        <option value="'Press Start 2P', cursive">8-Bit Pixel</option>
+                                        <option value="'Inter', sans-serif">Modern (Inter)</option>
+                                        <option value="'Courier New', monospace">Terminal</option>
+                                        <option value="'Trebuchet MS', sans-serif">Classic</option>
+                                    </select>
+                                </div>
+                                <div class="slider-row" style="margin-top: 10px;">
+                                    <span class="slider-label">Text Color</span>
+                                    <input type="color" id="clock-color" value="#ffffff"
+                                        style="background:none; border:none; width:40px; height:30px; cursor:pointer;" />
+                                    <span class="slider-val" id="clock-color-val"
+                                        style="margin-left: 10px;">#ffffff</span>
+                                </div>
+
+                                <!-- Format Settings -->
+                                <div class="row" style="margin-top: 10px;">
+                                    <span class="row-title" style="flex:1; font-size: 11px;">24-Hour Format</span>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="clock-format24" />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+                                <div class="row" style="margin-top: 10px;">
+                                    <span class="row-title" style="flex:1; font-size: 11px;">Show Seconds</span>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="clock-seconds" checked />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+
+                                <div class="slider-row" style="margin-top: 15px;">
+                                    <span class="slider-label">Scale</span>
+                                    <div class="slider-track"><input type="range" id="clock-size" min="12" max="64"
+                                            value="20" />
+                                    </div>
+                                    <span class="slider-val" id="clock-size-val">20px</span>
+                                </div>
+                                <div class="pos-section" style="margin-top:8px;">
+                                    <div class="pos-label">Position</div>
+                                    <div class="pos-layout">
+                                        <div class="anchor-grid" id="clock-anchor-grid">
+                                            <button class="anchor-btn" data-anchor="top-left">↖</button>
+                                            <button class="anchor-btn active" data-anchor="top-right">↗</button>
+                                            <button class="anchor-btn" data-anchor="bottom-left">↙</button>
+                                            <button class="anchor-btn" data-anchor="bottom-right">↘</button>
+                                        </div>
+                                        <div class="pos-offsets">
+                                            <div class="slider-row">
+                                                <span class="slider-label">X</span>
+                                                <div class="slider-track"><input type="range" id="clock-offset-x"
+                                                        min="0" max="500" value="20" /></div>
+                                                <span class="slider-val" id="clock-offset-x-val">20px</span>
+                                            </div>
+                                            <div class="slider-row">
+                                                <span class="slider-label">Y</span>
+                                                <div class="slider-track"><input type="range" id="clock-offset-y"
+                                                        min="0" max="500" value="20" /></div>
+                                                <span class="slider-val" id="clock-offset-y-val">20px</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ──── Desktop Pet Tab ──── -->
+                        <div class="tab-page" id="tab-pet">
+                            <div class="page-header">
+                                <h2 class="page-title">Desktop Pet</h2>
+                                <p class="page-desc">Spawn an interactive little companion right on your screen. It
+                                    blinks,
+                                    wanders
+                                    around, and keeps you company.</p>
+                            </div>
+
+                            <!-- Desktop Pet -->
+                            <div class="card">
+                                <div class="row" style="margin-bottom:10px;">
+                                    <div class="row-info">
+                                        <span class="row-title">🐾 Desktop Pet</span>
+                                        <span class="row-desc">Interactive little blob creature that wanders your
+                                            screen</span>
+                                    </div>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="toggle-pet" />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+
+                                <div class="row" style="margin-top: 10px;">
+                                    <span class="slider-label" style="flex:1;">Species</span>
+                                    <select id="pet-species" class="hud-input"
+                                        style="flex:2; background: rgba(0,0,0,0.5); border: 1px solid var(--accent); color: white; padding: 5px; border-radius: 4px; font-family: monospace; margin-bottom: 5px;">
+                                        <option value="blob">Blob (Classic)</option>
+                                        <option value="neko">Neko (Cat)</option>
+                                        <option value="mech">Mini-Mech</option>
+                                        <option value="ai-core">AI Avatar Core</option>
+
+                                    </select>
+                                </div>
+                                <div class="row" style="margin-top: 5px;">
+                                    <span class="slider-label" style="flex:1;">Theme</span>
+                                    <select id="pet-theme" class="hud-input"
+                                        style="flex:2; background: rgba(0,0,0,0.5); border: 1px solid var(--accent); color: white; padding: 5px; border-radius: 4px; font-family: monospace;">
+                                        <option value="default">Default</option>
+                                        <option value="neon">Neon Wireframe</option>
+                                        <option value="ghost">Ghost (Translucent)</option>
+                                        <option value="gold">Golden Ratio</option>
+                                    </select>
+                                </div>
+
+                                <div class="slider-row" style="margin-top: 15px;">
+                                    <span class="slider-label">Primary Color</span>
+                                    <input type="color" id="pet-primary" value="#5b4cc4"
+                                        style="background:none; border:none; width:40px; height:30px; cursor:pointer;" />
+                                    <span class="slider-val" id="pet-primary-val"
+                                        style="margin-left: 10px;">#5b4cc4</span>
+                                </div>
+                                <div class="slider-row">
+                                    <span class="slider-label">Secondary Color</span>
+                                    <input type="color" id="pet-secondary" value="#fd79a8"
+                                        style="background:none; border:none; width:40px; height:30px; cursor:pointer;" />
+                                    <span class="slider-val" id="pet-secondary-val"
+                                        style="margin-left: 10px;">#fd79a8</span>
+                                </div>
+
+                                <div class="slider-row" style="margin-top: 15px;">
+                                    <span class="slider-label">Scale</span>
+                                    <div class="slider-track"><input type="range" id="pet-scale" min="0.5" max="3"
+                                            step="0.1" value="1.0" />
+                                    </div>
+                                    <span class="slider-val" id="pet-scale-val">1.0x</span>
+                                </div>
+
+                                <div class="slider-row">
+                                    <span class="slider-label">Walk Speed</span>
+                                    <div class="slider-track"><input type="range" id="pet-speed" min="0.5" max="3"
+                                            step="0.1" value="1.2" />
+                                    </div>
+                                    <span class="slider-val" id="pet-speed-val">1.2x</span>
+                                </div>
+
+                                <div class="slider-row">
+                                    <span class="slider-label">Rest Time</span>
+                                    <div class="slider-track"><input type="range" id="pet-rest" min="1" max="10"
+                                            step="1" value="4" />
+                                    </div>
+                                    <span class="slider-val" id="pet-rest-val">4s</span>
+                                </div>
+
+                                <div class="row"
+                                    style="margin-top: 15px; margin-bottom: 5px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.1);">
+                                    <div class="row-info">
+                                        <span class="row-title" style="font-size: 13px;">🎙️ Audio Reactive (AI
+                                            Core)</span>
+                                    </div>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="pet-audio" />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+
+                                <div class="slider-row">
+                                    <span class="slider-label">Sensitivity</span>
+                                    <div class="slider-track"><input type="range" id="pet-audio-sens" min="1" max="100"
+                                            value="50" /></div>
+                                    <span class="slider-val" id="pet-audio-sens-val">50%</span>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+                        <!-- ──── Annotation Tab ──── -->
+                        <div class="tab-page" id="tab-annotation">
+                            <div class="page-header">
+                                <h2 class="page-title">Screen Annotation (Drawing Mode)</h2>
+                                <p class="page-desc">Turn your entire screen into an interactive transparent drawing
+                                    board.
+                                    Great for presentations, pointing things out, or just doodling over your games.</p>
+                            </div>
+
+                            <div class="card" style="margin-bottom: 20px;">
+                                <div class="row" style="margin-bottom:10px;">
+                                    <div class="row-info">
+                                        <span class="row-title">🖊️ Drawing Mode</span>
+                                        <span class="row-desc">Press <strong>Ctrl+Shift+A</strong> anywhere to freeze
+                                            your
+                                            screen and start drawing.</span>
+                                    </div>
+                                </div>
+                                <div class="slider-row">
+                                    <span class="slider-label">Brush Size</span>
+                                    <div class="slider-track"><input type="range" id="drawing-size" min="1" max="50"
+                                            value="5" />
+                                    </div>
+                                    <span class="slider-val" id="drawing-size-val">5px</span>
+                                </div>
+                                <div class="slider-row">
+                                    <span class="slider-label">Brush Color</span>
+                                    <input type="color" id="drawing-color" value="#00f3ff"
+                                        style="background:none; border:none; width:40px; height:30px; cursor:pointer;" />
+                                    <span class="slider-val" id="drawing-color-val"
+                                        style="margin-left: 10px;">#00f3ff</span>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <button class="btn btn-accent" id="btn-clear-drawing" style="width: 100%;">
+                                    🧹 Clear Canvas
+                                </button>
+                            </div>
+
+                            <div class="hint">
+                                <span class="hint-icon">ℹ️</span>
+                                <span class="hint-text">
+                                    When drawing mode is active, your mouse clicks will draw on the screen instead of
+                                    interacting with apps behind it. Press <strong>Ctrl+Shift+A</strong> again to return
+                                    to
+                                    normal interactable mode.
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ──── Notifications Tab ──── -->
+                        <div class="tab-page" id="tab-notifications">
+                            <div class="page-header">
+                                <h2 class="page-title">Notifications</h2>
+                                <p class="page-desc">Manage on-screen toast messages for events like successful imports,
+                                    settings changes, or shortcuts.</p>
+                            </div>
+
+                            <!-- Notifications -->
+                            <div class="card">
+                                <div class="row" style="margin-bottom:10px;">
+                                    <div class="row-info">
+                                        <span class="row-title">🔔 Notifications</span>
+                                        <span class="row-desc">On-screen toast messages for events</span>
+                                    </div>
+                                    <label class="toggle sm">
+                                        <input type="checkbox" id="toggle-notifs" checked />
+                                        <span class="toggle-track"></span>
+                                        <span class="toggle-thumb"></span>
+                                    </label>
+                                </div>
+                                <button class="btn btn-accent" id="btn-test-toast">
+                                    ✨ Send Test Notification
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ──── Shortcuts Tab ──── -->
+                        <div class="tab-page" id="tab-shortcuts">
+                            <div class="page-header">
+                                <h2 class="page-title">Keyboard Shortcuts</h2>
+                                <p class="page-desc">Control the overlay from anywhere using these global hotkeys — they
+                                    work
+                                    even
+                                    when other apps are focused.</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="hotkey-row">
+                                    <span class="hk-action">Toggle Overlay</span>
+                                    <div class="hk-combo">
+                                        <span class="key-cap">Ctrl</span><span class="key-cap">Shift</span><span
+                                            class="key-cap">O</span>
+                                    </div>
+                                </div>
+                                <div class="hotkey-row">
+                                    <span class="hk-action">Open Settings</span>
+                                    <div class="hk-combo">
+                                        <span class="key-cap">Ctrl</span><span class="key-cap">Shift</span><span
+                                            class="key-cap">S</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="hint">
+                                <span class="hint-icon">ℹ️</span>
+                                <span class="hint-text">
+                                    Shortcuts are <strong>global</strong> — they work from any application. The overlay
+                                    doesn't
+                                    need
+                                    to be focused.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Corner Tech Decals for Main Panel -->
+                    <div class="decal-crosshair br"></div>
+                    <div class="decal-barcode"></div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ═══ PARTICLE CANVAS ═══ */
+        (function () {
+            const c = document.getElementById('particle-canvas');
+            const ctx = c.getContext('2d');
+            let P = [];
+            function resize() { c.width = c.offsetWidth; c.height = c.offsetHeight; }
+            resize();
+            window.addEventListener('resize', resize);
+
+            for (let i = 0; i < 35; i++) {
+                P.push({
+                    x: Math.random() * c.width, y: Math.random() * c.height,
+                    r: Math.random() * 1.2 + 0.3,
+                    dx: (Math.random() - 0.5) * 0.25, dy: (Math.random() - 0.5) * 0.15 - 0.05,
+                    o: Math.random() * 0.25 + 0.04,
+                    h: Math.random() > 0.65 ? 172 : 260,
+                });
+            }
+            (function draw() {
+                ctx.clearRect(0, 0, c.width, c.height);
+                for (const p of P) {
+                    p.x += p.dx; p.y += p.dy;
+                    if (p.x < -5) p.x = c.width + 5;
+                    if (p.x > c.width + 5) p.x = -5;
+                    if (p.y < -5) p.y = c.height + 5;
+                    if (p.y > c.height + 5) p.y = -5;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${p.h},70%,65%,${p.o})`; ctx.fill();
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${p.h},70%,65%,${p.o * 0.12})`; ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            })();
+        })();
+
+        /* ═══ TAB NAVIGATION ═══ */
+        document.querySelectorAll('.hud-nav-btn').forEach(nav => {
+            nav.addEventListener('click', () => {
+                document.querySelectorAll('.hud-nav-btn').forEach(n => n.classList.remove('active'));
+                nav.classList.add('active');
+                document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+                document.getElementById('tab-' + nav.dataset.tab).classList.add('active');
+                if (window.SFX) SFX.tab();
+            });
+        });
+
+        /* ═══ APP LOGIC ═══ */
+        let config = null;
+
+        // ─── Utility: Graceful degradation wrapper (error-handling-patterns skill) ───
+        function safeCall(fn, ...args) {
+            try { return fn(...args); } catch (e) { console.warn('[Settings] safeCall failed:', e.message); }
+        }
+
+        // ─── Utility: Isolated event binding (prevents cascade failures) ───
+        function safeBind(section, fn) {
+            try { fn(); } catch (e) { console.error(`[Settings] Error binding "${section}":`, e); }
+        }
+
+        // ─── Global error handlers (error-handling-patterns skill) ───
+        window.onerror = (msg, src, line) => console.error(`[Settings] Error: ${msg} at ${src}:${line}`);
+        window.onunhandledrejection = (e) => console.error('[Settings] Unhandled rejection:', e.reason);
+
+        async function init() {
+            config = await window.overlayAPI.getConfig();
+            // Ensure all config sections exist with defaults
+            if (!config.gifs) config.gifs = {};
+            if (!config.clock) config.clock = { enabled: false, size: 20, anchor: 'top-right', offsetX: 20, offsetY: 20, font: "'Press Start 2P', cursive", color: '#ffffff', format24: false, showSeconds: true };
+            if (!config.particles) config.particles = { enabled: false, count: 50, speed: 1.0, color: '#00f3ff' };
+            if (!config.pet) config.pet = { enabled: false, speed: 1.2, scale: 1.0, theme: 'default', restTime: 4, species: 'blob', primaryColor: '#5b4cc4', secondaryColor: '#fd79a8', audioReactive: false, audioSensitivity: 50, audioSmoothing: 80 };
+            if (!config.drawing) config.drawing = { color: '#00f3ff', size: 5 };
+            applyConfig(config);
+            bindEvents();
+            startClock();
+            updateStats();
+        }
+
+        function applyConfig(c) {
+            try {
+                document.getElementById('toggle-overlay').checked = c.overlayVisible;
+                updateStatus(c.overlayVisible);
+
+                Object.keys(c.gifs || {}).forEach(id => {
+                    const g = c.gifs[id];
+                    const t = document.querySelector(`.gif-toggle[data-gif="${id}"]`);
+                    if (t) t.checked = g.visible;
+                    setS(`.gif-size[data-gif="${id}"]`, `.size-val[data-gif="${id}"]`, g.size, 'px');
+                    setS(`.gif-opacity[data-gif="${id}"]`, `.opacity-val[data-gif="${id}"]`, Math.round(g.opacity * 100), '%');
+                    setS(`.gif-hue[data-gif="${id}"]`, `.hue-val[data-gif="${id}"]`, g.hue || 0, 'deg');
+                    setS(`.gif-blur[data-gif="${id}"]`, `.blur-val[data-gif="${id}"]`, g.blur || 0, 'px');
+                    setS(`.gif-offset-x[data-gif="${id}"]`, `.offset-x-val[data-gif="${id}"]`, g.offsetX ?? 20, 'px');
+                    setS(`.gif-offset-y[data-gif="${id}"]`, `.offset-y-val[data-gif="${id}"]`, g.offsetY ?? 20, 'px');
+                    const grid = document.querySelector(`.anchor-grid[data-gif="${id}"]`);
+                    if (grid) setAnchor(grid, g.anchor || 'bottom-right');
+                });
+
+                if (c.clock) {
+                    document.getElementById('toggle-clock').checked = c.clock.enabled || false;
+                    setById('clock-size', 'clock-size-val', c.clock.size || 20, 'px');
+                    setById('clock-offset-x', 'clock-offset-x-val', c.clock.offsetX || 20, 'px');
+                    setById('clock-offset-y', 'clock-offset-y-val', c.clock.offsetY || 20, 'px');
+                    setAnchor(document.getElementById('clock-anchor-grid'), c.clock.anchor || 'top-right');
+
+                    document.getElementById('clock-font').value = c.clock.font || "'Press Start 2P', cursive";
+                    document.getElementById('clock-color').value = c.clock.color || '#ffffff';
+                    document.getElementById('clock-color-val').textContent = c.clock.color || '#ffffff';
+                    document.getElementById('clock-format24').checked = c.clock.format24 || false;
+                    document.getElementById('clock-seconds').checked = c.clock.showSeconds ?? true;
+                }
+
+                if (c.particles) {
+                    document.getElementById('toggle-particles').checked = c.particles.enabled || false;
+                    document.getElementById('particle-count').value = c.particles.count || 50;
+                    document.getElementById('particle-count-val').textContent = c.particles.count || 50;
+                    document.getElementById('particle-speed').value = Math.round((c.particles.speed || 1.0) * 10);
+                    document.getElementById('particle-speed-val').textContent = (c.particles.speed || 1.0).toFixed(1) + 'x';
+                    document.getElementById('particle-color').value = c.particles.color || '#00f3ff';
+                    document.getElementById('particle-color-val').textContent = c.particles.color || '#00f3ff';
+                }
+
+                if (c.pet) {
+                    document.getElementById('toggle-pet').checked = c.pet.enabled || false;
+                    setById('pet-speed', 'pet-speed-val', c.pet.speed || 1.2, 'x');
+                    setById('pet-scale', 'pet-scale-val', c.pet.scale || 1.0, 'x');
+                    setById('pet-rest', 'pet-rest-val', c.pet.restTime || 4, 's');
+                    document.getElementById('pet-theme').value = c.pet.theme || 'default';
+                    document.getElementById('pet-species').value = c.pet.species || 'blob';
+                    document.getElementById('pet-primary').value = c.pet.primaryColor || '#5b4cc4';
+                    document.getElementById('pet-primary-val').textContent = c.pet.primaryColor || '#5b4cc4';
+                    document.getElementById('pet-secondary').value = c.pet.secondaryColor || '#fd79a8';
+                    document.getElementById('pet-secondary-val').textContent = c.pet.secondaryColor || '#fd79a8';
+
+                    document.getElementById('pet-audio').checked = c.pet.audioReactive || false;
+                    setById('pet-audio-sens', 'pet-audio-sens-val', c.pet.audioSensitivity || 50, '%');
+                    setById('pet-audio-smooth', 'pet-audio-smooth-val', c.pet.audioSmoothing || 80, '%');
+                }
+
+                if (c.drawing) {
+                    document.getElementById('drawing-color').value = c.drawing.color || '#00f3ff';
+                    document.getElementById('drawing-color-val').textContent = c.drawing.color || '#00f3ff';
+                    document.getElementById('drawing-size').value = c.drawing.size || 5;
+                    document.getElementById('drawing-size-val').textContent = (c.drawing.size || 5) + 'px';
+                }
+            } catch (err) {
+                console.error('[Settings] Error in applyConfig:', err);
+            }
+        }
+
+        function setS(ss, vs, v, u) { const s = document.querySelector(ss), vv = document.querySelector(vs); if (s) s.value = v; if (vv) vv.textContent = v + u; }
+        function setById(si, vi, v, u) { document.getElementById(si).value = v; document.getElementById(vi).textContent = v + u; }
+        function setAnchor(g, a) { g.querySelectorAll('.anchor-btn').forEach(b => b.classList.toggle('active', b.dataset.anchor === a)); }
+
+        function updateStatus(on) {
+            const d = document.getElementById('status-dot'), l = document.getElementById('status-label');
+            if (on) { d.style.background = '#00cec9'; d.style.boxShadow = '0 0 6px rgba(0,206,201,0.5)'; l.textContent = 'Overlay active'; }
+            else { d.style.background = '#636e72'; d.style.boxShadow = 'none'; l.textContent = 'Overlay paused'; }
+        }
+
+
+
+        function updateStats() {
+            const gifs = config.gifs;
+            const total = Object.keys(gifs).length;
+            const active = Object.values(gifs).filter(g => g.visible).length;
+            let features = 0;
+            if (config.clock?.enabled) features++;
+            if (config.particles?.enabled) features++;
+            if (config.pet?.enabled) features++;
+            document.getElementById('stat-elements').textContent = total;
+            document.getElementById('stat-active').textContent = active;
+            document.getElementById('stat-features').textContent = features;
+        }
+
+        function startClock() {
+            function tick() {
+                if (!config?.clock) return;
+                const n = new Date();
+                let h = n.getHours();
+                let m = n.getMinutes();
+                let s = n.getSeconds();
+
+                let ampm = '';
+                if (!config.clock.format24) {
+                    ampm = h >= 12 ? ' PM' : ' AM';
+                    h = h % 12;
+                    h = h ? h : 12; // the hour '0' should be '12'
+                }
+
+                const timeStr = [
+                    String(h).padStart(2, '0'),
+                    String(m).padStart(2, '0'),
+                    config.clock.showSeconds ? String(s).padStart(2, '0') : null
+                ].filter(Boolean).join(':') + ampm;
+
+                const display = document.getElementById('clock-display');
+                display.textContent = timeStr;
+                display.style.fontFamily = config.clock.font || "'Press Start 2P', cursive";
+                display.style.color = config.clock.color || '#ffffff';
+            }
+            tick(); setInterval(tick, 1000);
+        }
+
+        function bindEvents() {
+            safeBind('Master Toggle', () => {
+                // Master
+                document.getElementById('toggle-overlay').addEventListener('change', e => {
+                    config.overlayVisible = e.target.checked;
+                    updateStatus(e.target.checked);
+                    window.overlayAPI.toggleOverlay(e.target.checked);
+                    save(); updateStats();
+                });
+            });
+
+            safeBind('GIF Controls', () => {
+                document.querySelectorAll('.gif-toggle').forEach(t => {
+                    t.addEventListener('change', e => {
+                        config.gifs[e.target.dataset.gif].visible = e.target.checked;
+                        window.overlayAPI.updateGifVisibility(e.target.dataset.gif, e.target.checked);
+                        save(); updateStats();
+                    });
+                });
+
+                // GIF delete
+                document.querySelectorAll('.gif-delete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const gifId = btn.dataset.gif;
+                        if (!confirm(`Remove "${gifId}" from your overlay?`)) return;
+                        delete config.gifs[gifId];
+                        window.overlayAPI.deleteGif(gifId);
+                        save(); updateStats();
+                        // Remove card from DOM
+                        const card = btn.closest('.gif-card');
+                        if (card) card.style.transition = 'opacity 0.3s, transform 0.3s';
+                        if (card) { card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; }
+                        setTimeout(() => { if (card) card.remove(); }, 300);
+                        if (window.SFX) SFX.click();
+                        window.overlayAPI.sendToast({
+                            icon: '🗑️', title: 'GIF Removed', message: `"${gifId}" has been removed from your overlay.`, type: 'info', duration: 3000
+                        });
+                    });
+                });
+
+                // GIF sliders
+                document.querySelectorAll('.gif-size').forEach(s => {
+                    s.addEventListener('input', e => {
+                        const id = e.target.dataset.gif, v = +e.target.value;
+                        config.gifs[id].size = v;
+                        document.querySelector(`.size-val[data-gif="${id}"]`).textContent = v + 'px';
+                        window.overlayAPI.updateGifSize(id, v); save();
+                    });
+                });
+                document.querySelectorAll('.gif-opacity').forEach(s => {
+                    s.addEventListener('input', e => {
+                        const id = e.target.dataset.gif, v = +e.target.value / 100;
+                        config.gifs[id].opacity = v;
+                        document.querySelector(`.opacity-val[data-gif="${id}"]`).textContent = Math.round(v * 100) + '%';
+                        window.overlayAPI.updateGifOpacity(id, v); save();
+                    });
+                });
+                document.querySelectorAll('.gif-hue').forEach(s => {
+                    s.addEventListener('input', e => {
+                        const id = e.target.dataset.gif, v = +e.target.value;
+                        config.gifs[id].hue = v;
+                        document.querySelector(`.hue-val[data-gif="${id}"]`).textContent = v + 'deg';
+                        window.overlayAPI.updateGifHue(id, v); save();
+                    });
+                });
+                document.querySelectorAll('.gif-blur').forEach(s => {
+                    s.addEventListener('input', e => {
+                        const id = e.target.dataset.gif, v = +e.target.value;
+                        config.gifs[id].blur = v;
+                        document.querySelector(`.blur-val[data-gif="${id}"]`).textContent = v + 'px';
+                        window.overlayAPI.updateGifBlur(id, v); save();
+                    });
+                });
+
+                // GIF anchors
+                document.querySelectorAll('.gif-card .anchor-btn').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const g = b.closest('.anchor-grid'), id = g.dataset.gif;
+                        setAnchor(g, b.dataset.anchor);
+                        config.gifs[id].anchor = b.dataset.anchor;
+                        window.overlayAPI.updateGifPosition(id, b.dataset.anchor, config.gifs[id].offsetX, config.gifs[id].offsetY);
+                        save();
+                    });
+                });
+
+                // GIF offsets
+                document.querySelectorAll('.gif-offset-x').forEach(s => {
+                    s.addEventListener('input', e => {
+                        const id = e.target.dataset.gif, v = +e.target.value;
+                        config.gifs[id].offsetX = v;
+                        document.querySelector(`.offset-x-val[data-gif="${id}"]`).textContent = v + 'px';
+                        window.overlayAPI.updateGifPosition(id, config.gifs[id].anchor, v, config.gifs[id].offsetY); save();
+                    });
+                });
+                document.querySelectorAll('.gif-offset-y').forEach(s => {
+                    s.addEventListener('input', e => {
+                        const id = e.target.dataset.gif, v = +e.target.value;
+                        config.gifs[id].offsetY = v;
+                        document.querySelector(`.offset-y-val[data-gif="${id}"]`).textContent = v + 'px';
+                        window.overlayAPI.updateGifPosition(id, config.gifs[id].anchor, config.gifs[id].offsetX, v); save();
+                    });
+                });
+            });
+
+
+
+            safeBind('Clock Controls', () => {
+                document.getElementById('toggle-clock').addEventListener('change', e => {
+                    ensC(); config.clock.enabled = e.target.checked;
+                    window.overlayAPI.updateClock(config.clock); save(); updateStats();
+                });
+                document.getElementById('clock-size').addEventListener('input', e => {
+                    ensC(); config.clock.size = +e.target.value;
+                    document.getElementById('clock-size-val').textContent = e.target.value + 'px';
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+                document.querySelectorAll('#clock-anchor-grid .anchor-btn').forEach(b => {
+                    b.addEventListener('click', () => {
+                        ensC(); setAnchor(document.getElementById('clock-anchor-grid'), b.dataset.anchor);
+                        config.clock.anchor = b.dataset.anchor;
+                        window.overlayAPI.updateClock(config.clock); save();
+                    });
+                });
+                document.getElementById('clock-offset-x').addEventListener('input', e => {
+                    ensC(); config.clock.offsetX = +e.target.value;
+                    document.getElementById('clock-offset-x-val').textContent = e.target.value + 'px';
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+                document.getElementById('clock-offset-y').addEventListener('input', e => {
+                    ensC(); config.clock.offsetY = +e.target.value;
+                    document.getElementById('clock-offset-y-val').textContent = e.target.value + 'px';
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+
+                document.getElementById('clock-font').addEventListener('change', e => {
+                    ensC(); config.clock.font = e.target.value;
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+                document.getElementById('clock-color').addEventListener('input', e => {
+                    ensC(); config.clock.color = e.target.value;
+                    document.getElementById('clock-color-val').textContent = e.target.value;
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+                document.getElementById('clock-format24').addEventListener('change', e => {
+                    ensC(); config.clock.format24 = e.target.checked;
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+                document.getElementById('clock-seconds').addEventListener('change', e => {
+                    ensC(); config.clock.showSeconds = e.target.checked;
+                    window.overlayAPI.updateClock(config.clock); save();
+                });
+            });
+
+            safeBind('Particle & Pet Controls', () => {
+                document.getElementById('toggle-particles').addEventListener('change', e => {
+                    ensParticles(); config.particles.enabled = e.target.checked;
+                    window.overlayAPI.updateParticles(config.particles); save(); updateStats();
+                });
+                document.getElementById('particle-count').addEventListener('input', e => {
+                    ensParticles(); config.particles.count = +e.target.value;
+                    document.getElementById('particle-count-val').textContent = e.target.value;
+                    window.overlayAPI.updateParticles(config.particles); save();
+                });
+                document.getElementById('particle-speed').addEventListener('input', e => {
+                    ensParticles();
+                    const mappedSpeed = (+e.target.value) / 10;
+                    config.particles.speed = mappedSpeed;
+                    document.getElementById('particle-speed-val').textContent = mappedSpeed.toFixed(1) + 'x';
+                    window.overlayAPI.updateParticles(config.particles); save();
+                });
+                document.getElementById('particle-color').addEventListener('input', e => {
+                    ensParticles(); config.particles.color = e.target.value;
+                    document.getElementById('particle-color-val').textContent = e.target.value;
+                    window.overlayAPI.updateParticles(config.particles); save();
+                });
+
+                // Pet
+                document.getElementById('toggle-pet').addEventListener('change', e => {
+                    ensP(); config.pet.enabled = e.target.checked;
+                    window.overlayAPI.updatePet(config.pet); save(); updateStats();
+                });
+                document.getElementById('pet-speed').addEventListener('input', e => {
+                    ensP(); config.pet.speed = +e.target.value;
+                    document.getElementById('pet-speed-val').textContent = e.target.value + 'x';
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-scale').addEventListener('input', e => {
+                    ensP(); config.pet.scale = +e.target.value;
+                    document.getElementById('pet-scale-val').textContent = e.target.value + 'x';
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-rest').addEventListener('input', e => {
+                    ensP(); config.pet.restTime = +e.target.value;
+                    document.getElementById('pet-rest-val').textContent = e.target.value + 's';
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-theme').addEventListener('change', e => {
+                    ensP(); config.pet.theme = e.target.value;
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-species').addEventListener('change', e => {
+                    ensP(); config.pet.species = e.target.value;
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-primary').addEventListener('input', e => {
+                    ensP(); config.pet.primaryColor = e.target.value;
+                    document.getElementById('pet-primary-val').textContent = e.target.value;
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-secondary').addEventListener('input', e => {
+                    ensP(); config.pet.secondaryColor = e.target.value;
+                    document.getElementById('pet-secondary-val').textContent = e.target.value;
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-audio').addEventListener('change', e => {
+                    ensP(); config.pet.audioReactive = e.target.checked;
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-audio-sens').addEventListener('input', e => {
+                    ensP(); config.pet.audioSensitivity = +e.target.value;
+                    document.getElementById('pet-audio-sens-val').textContent = e.target.value + '%';
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+                document.getElementById('pet-audio-smooth').addEventListener('input', e => {
+                    ensP(); config.pet.audioSmoothing = +e.target.value;
+                    document.getElementById('pet-audio-smooth-val').textContent = e.target.value + '%';
+                    window.overlayAPI.updatePet(config.pet); save();
+                });
+
+                // Drawing Mode
+                document.getElementById('drawing-size').addEventListener('input', e => {
+                    ensDraw(); config.drawing.size = +e.target.value;
+                    document.getElementById('drawing-size-val').textContent = e.target.value + 'px';
+                    window.overlayAPI.updateDrawing(config.drawing); save();
+                });
+                document.getElementById('drawing-color').addEventListener('input', e => {
+                    ensDraw(); config.drawing.color = e.target.value;
+                    document.getElementById('drawing-color-val').textContent = e.target.value;
+                    window.overlayAPI.updateDrawing(config.drawing); save();
+                });
+
+                document.getElementById('btn-clear-drawing').addEventListener('click', () => {
+                    const btn = document.getElementById('btn-clear-drawing');
+                    if (window.SFX) SFX.click();
+                    btn.classList.add('active');
+                    setTimeout(() => btn.classList.remove('active'), 600);
+
+                    window.overlayAPI.clearDrawing();
+                    window.overlayAPI.sendToast({
+                        icon: '🧹', title: 'Canvas Cleared', message: 'The screen annotation canvas has been reset.', type: 'info', duration: 3000
+                    });
+                });
+            });
+
+
+        }
+
+        function ensC() { if (!config.clock) config.clock = { enabled: false, size: 20, anchor: 'top-right', offsetX: 20, offsetY: 20, font: "'Press Start 2P', cursive", color: "#ffffff", format24: false, showSeconds: true }; }
+        function ensP() { if (!config.pet) config.pet = { enabled: false, speed: 1.2, scale: 1.0, theme: 'default', restTime: 4, species: 'blob', primaryColor: '#5b4cc4', secondaryColor: '#fd79a8', audioReactive: false, audioSensitivity: 50, audioSmoothing: 80 }; }
+        function ensParticles() { if (!config.particles) config.particles = { enabled: false, count: 50, speed: 1.0, color: '#00f3ff' }; }
+        function ensDraw() { if (!config.drawing) config.drawing = { color: '#00f3ff', size: 5 }; }
+
+        let st;
+        function save() { clearTimeout(st); st = setTimeout(() => window.overlayAPI.saveConfig(config), 150); }
+
+        // Test toast button
+        document.getElementById('btn-test-toast').addEventListener('click', () => {
+            window.overlayAPI.sendTestToast();
+        });
+
+        // GIF drop zone
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+
+        dropZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && /\.(gif|png|webp|jpe?g)$/i.test(file.name)) {
+                const result = await window.overlayAPI.importGif(file.path);
+                if (result.success) {
+                    // Refresh config and re-render
+                    config = await window.overlayAPI.getConfig();
+                    updateStats();
+                }
+            }
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const result = await window.overlayAPI.importGif(file.path);
+                if (result.success) {
+                    config = await window.overlayAPI.getConfig();
+                    updateStats();
+                }
+            }
+            fileInput.value = '';
+        });
+
+
+
+        // ─── Sound Hooks ───
+        if (window.SFX) {
+            // All toggles
+            document.querySelectorAll('.toggle input').forEach(t => {
+                t.addEventListener('change', () => t.checked ? SFX.toggleOn() : SFX.toggleOff());
+            });
+            // All anchor buttons
+            document.querySelectorAll('.anchor-btn').forEach(b => {
+                b.addEventListener('click', () => SFX.click());
+            });
+            // test toast button
+            document.getElementById('btn-test-toast').addEventListener('click', () => SFX.chime());
+        }
+
+        /* ═══ FLOATING PANELS DRAG LOGIC ═══ */
+        document.querySelectorAll('.hud-panel').forEach(panel => {
+            let isDragging = false, startX, startY, initialLeft, initialTop;
+
+            panel.addEventListener('mousedown', (e) => {
+                const handle = e.target.closest('.hud-title, .page-header');
+                if (!handle) return;
+
+                if (['button', 'input', 'label', 'a'].includes(e.target.tagName.toLowerCase())) return;
+
+                isDragging = true;
+                document.body.style.cursor = 'grabbing';
+                panel.classList.add('dragging');
+
+                startX = e.clientX;
+                startY = e.clientY;
+
+                const style = window.getComputedStyle(panel);
+                initialLeft = parseInt(style.left, 10);
+                initialTop = parseInt(style.top, 10);
+
+                if (style.right !== 'auto' && style.left === 'auto') {
+                    // Convert right offset to left offset so dragging maps 1:1 with mouse
+                    initialLeft = window.innerWidth - panel.offsetWidth - parseInt(style.right, 10);
+                    panel.style.right = 'auto';
+                }
+
+                if (isNaN(initialLeft)) initialLeft = panel.offsetLeft;
+                if (isNaN(initialTop)) initialTop = panel.offsetTop;
+
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                panel.style.left = `${initialLeft + dx}px`;
+                panel.style.top = `${initialTop + dy}px`;
+            }
+
+            function onMouseUp() {
+                if (!isDragging) return;
+                isDragging = false;
+                document.body.style.cursor = '';
+                panel.classList.remove('dragging');
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            }
+
+            const handles = panel.querySelectorAll('.hud-title, .page-header');
+            handles.forEach(h => {
+                h.style.cursor = 'grab';
+                h.style.userSelect = 'none';
+            });
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

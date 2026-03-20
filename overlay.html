@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Screen Overlay</title>
+  <link rel="stylesheet" href="overlay.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <!-- SVG filter for pixelation effect -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;">
+    <filter id="pixelate">
+      <feFlood x="4" y="4" height="2" width="2" />
+      <feComposite width="8" height="8" />
+      <feTile result="a" />
+      <feComposite in="SourceGraphic" in2="a" operator="in" />
+      <feMorphology operator="dilate" radius="4" />
+    </filter>
+  </svg>
+
+  <!-- ═══ Particle Physics Layer ═══ -->
+  <canvas id="particle-canvas" class="particle-layer"></canvas>
+
+  <!-- ═══ Drawing Canvas ═══ -->
+  <canvas id="drawing-canvas" class="drawing-canvas"></canvas>
+
+  <!-- ═══ Clock Widget ═══ -->
+  <div id="clock-widget" class="clock-widget" style="display:none;">
+    <span id="clock-time">00:00:00</span>
+  </div>
+
+  <!-- ═══ Toast Notifications ═══ -->
+  <div id="toast-container" class="toast-container"></div>
+
+
+  <!-- ═══ GIF Elements ═══ -->
+  <img id="gif-cora" class="overlay-gif" src="assets/cora.gif" alt="Cora" draggable="false" />
+  <img id="gif-sad-anime" class="overlay-gif" src="assets/sad-anime.gif" alt="Sad Anime" draggable="false" />
+
+  <!-- ═══ Desktop Pet ═══ -->
+  <div id="pet-container" class="pet-container idle" style="display:none; pointer-events:auto; cursor:grab;">
+    <div class="pet" id="pet-dom-root"></div>
+  </div>
+
+  <script>
+    // ─── Position helpers ───────────────────────────────────
+    function applyPosition(el, anchor, offsetX, offsetY) {
+      el.style.top = 'auto';
+      el.style.bottom = 'auto';
+      el.style.left = 'auto';
+      el.style.right = 'auto';
+
+      const ox = (offsetX !== undefined ? offsetX : 20) + 'px';
+      const oy = (offsetY !== undefined ? offsetY : 20) + 'px';
+
+      switch (anchor || 'bottom-right') {
+        case 'top-left':
+          el.style.top = oy; el.style.left = ox; break;
+        case 'top-right':
+          el.style.top = oy; el.style.right = ox; break;
+        case 'bottom-left':
+          el.style.bottom = oy; el.style.left = ox; break;
+        case 'bottom-right': default:
+          el.style.bottom = oy; el.style.right = ox; break;
+      }
+    }
+
+    // ─── Config update handler (dynamic GIF support) ──────
+    let currentConfig = null;
+
+    function ensureGifElement(id, gifData) {
+      let el = document.getElementById('gif-' + id);
+      if (!el) {
+        el = document.createElement('img');
+        el.id = 'gif-' + id;
+        el.className = 'overlay-gif';
+        el.draggable = false;
+        el.alt = id;
+        el.src = gifData.file || 'assets/' + id + '.gif';
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+
+    window.overlayAPI.onUpdateOverlay((config) => {
+      currentConfig = config;
+      const gifs = config.gifs;
+
+      Object.keys(gifs).forEach(id => {
+        const g = gifs[id];
+        const el = ensureGifElement(id, g);
+        el.style.display = g.visible ? 'block' : 'none';
+        el.style.width = g.size + 'px';
+        el.style.height = 'auto';
+        el.dataset.baseOpacity = g.opacity;
+        el.dataset.hue = g.hue || 0;
+        el.dataset.blur = g.blur || 0;
+        el.style.opacity = g.opacity;
+        el.style.filter = `hue-rotate(${g.hue || 0}deg) blur(${g.blur || 0}px) drop-shadow(0 2px 8px rgba(0,0,0,0.3))`;
+        if (el.src !== g.file && g.file) el.src = g.file;
+        applyPosition(el, g.anchor, g.offsetX, g.offsetY);
+      });
+
+      // Rebuild cursor tracking array
+      rebuildGifElements();
+    });
+
+
+    // ─── Clock ──────────────────────────────────────────────
+    // ─── Clock ──────────────────────────────────────────────
+    const clockWidget = document.getElementById('clock-widget');
+    const clockTime = document.getElementById('clock-time');
+    let clockInterval = null;
+
+    function updateClock() {
+      if (!currentConfig || !currentConfig.clock) return;
+      const now = new Date();
+      let h = now.getHours();
+      let m = now.getMinutes();
+      let s = now.getSeconds();
+
+      let ampm = '';
+      if (!currentConfig.clock.format24) {
+        ampm = h >= 12 ? ' PM' : ' AM';
+        h = h % 12;
+        h = h ? h : 12;
+      }
+
+      const timeStr = [
+        String(h).padStart(2, '0'),
+        String(m).padStart(2, '0'),
+        currentConfig.clock.showSeconds ? String(s).padStart(2, '0') : null
+      ].filter(Boolean).join(':') + ampm;
+
+      clockTime.textContent = timeStr;
+    }
+
+    window.overlayAPI.onUpdateClock((clock) => {
+      if (currentConfig) currentConfig.clock = clock;
+
+      if (clock.enabled) {
+        clockWidget.style.display = 'block';
+        clockWidget.style.fontSize = (clock.size || 20) + 'px';
+        applyPosition(clockWidget, clock.anchor, clock.offsetX, clock.offsetY);
+
+        clockWidget.style.fontFamily = clock.font || "'Press Start 2P', cursive";
+        clockTime.style.color = clock.color || '#ffffff';
+
+        if (!clockInterval) {
+          updateClock();
+          clockInterval = setInterval(updateClock, 1000);
+        } else {
+          updateClock(); // Force an immediate update to reflect format changes
+        }
+      } else {
+        clockWidget.style.display = 'none';
+        if (clockInterval) {
+          clearInterval(clockInterval);
+          clockInterval = null;
+        }
+      }
+    });
+
+    // ─── Toast Notifications ────────────────────────────────
+    const toastContainer = document.getElementById('toast-container');
+
+    window.overlayAPI.onShowToast((data) => {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${data.type || 'info'}`;
+      toast.innerHTML = `
+        <span class="toast-icon">${data.icon || '💬'}</span>
+        <div class="toast-body">
+          <div class="toast-title">${data.title || 'Notification'}</div>
+          <div class="toast-message">${data.message || ''}</div>
+        </div>
+      `;
+      toastContainer.appendChild(toast);
+
+      // Auto-remove after duration
+      setTimeout(() => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      }, data.duration || 4000);
+    });
+
+    // ─── Cursor proximity reveal effect (optimized) ─────────
+    const REVEAL_RADIUS = 120;
+    const REVEAL_RADIUS_SQ = REVEAL_RADIUS * REVEAL_RADIUS;
+    let gifElements = Array.from(document.querySelectorAll('.overlay-gif'));
+
+    const lastState = new Map();
+    gifElements.forEach((el) => lastState.set(el, { state: 'normal' }));
+
+    function rebuildGifElements() {
+      gifElements = Array.from(document.querySelectorAll('.overlay-gif'));
+      gifElements.forEach((el) => {
+        if (!lastState.has(el)) lastState.set(el, { state: 'normal' });
+      });
+    }
+
+    function distToRectSq(cx, cy, left, top, right, bottom) {
+      const dx = Math.max(left - cx, 0, cx - right);
+      const dy = Math.max(top - cy, 0, cy - bottom);
+      return dx * dx + dy * dy;
+    }
+
+    window.overlayAPI.onCursorMove((pos) => {
+      const cx = pos.x;
+      const cy = pos.y;
+
+      for (let i = 0; i < gifElements.length; i++) {
+        const el = gifElements[i];
+        if (el.style.display === 'none') continue;
+
+        const rect = el.getBoundingClientRect();
+        const rLeft = rect.left;
+        const rTop = rect.top;
+        const rRight = rLeft + rect.width;
+        const rBottom = rTop + rect.height;
+
+        const inside = cx >= rLeft && cx <= rRight && cy >= rTop && cy <= rBottom;
+        const baseOpacity = parseFloat(el.dataset.baseOpacity || 1);
+        const hue = parseInt(el.dataset.hue || 0);
+        const blur = parseInt(el.dataset.blur || 0);
+        const baseFilter = `hue-rotate(${hue}deg) blur(${blur}px)`;
+        const prev = lastState.get(el);
+
+        if (inside) {
+          const relX = cx - rLeft;
+          const relY = cy - rTop;
+          const mask = `radial-gradient(circle 60px at ${relX}px ${relY}px, transparent 0%, transparent 30%, rgba(0,0,0,0.3) 60%, rgba(0,0,0,1) 100%)`;
+
+          el.style.opacity = baseOpacity * 0.08;
+          if (prev.state !== 'inside') {
+            el.style.filter = `${baseFilter} url(#pixelate) drop-shadow(0 2px 8px rgba(0,0,0,0.3))`;
+          }
+          el.style.webkitMaskImage = mask;
+          el.style.maskImage = mask;
+          prev.state = 'inside';
+        } else {
+          const distSq = distToRectSq(cx, cy, rLeft, rTop, rRight, rBottom);
+
+          if (distSq < REVEAL_RADIUS_SQ) {
+            const dist = Math.sqrt(distSq);
+            const t = 1 - (dist / REVEAL_RADIUS);
+            const fadeOpacity = baseOpacity * (1 - t * 0.7);
+
+            const closestX = Math.max(rLeft, Math.min(cx, rRight)) - rLeft;
+            const closestY = Math.max(rTop, Math.min(cy, rBottom)) - rTop;
+            const mask = `radial-gradient(circle ${80 * t}px at ${closestX}px ${closestY}px, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,1) 100%)`;
+
+            el.style.opacity = fadeOpacity;
+            el.style.filter = t > 0.5
+              ? `${baseFilter} url(#pixelate) drop-shadow(0 2px 8px rgba(0,0,0,0.3))`
+              : `${baseFilter} drop-shadow(0 2px 8px rgba(0,0,0,0.3))`;
+            el.style.webkitMaskImage = mask;
+            el.style.maskImage = mask;
+            prev.state = 'nearby';
+          } else if (prev.state !== 'normal') {
+            el.style.opacity = baseOpacity;
+            el.style.filter = `${baseFilter} drop-shadow(0 2px 8px rgba(0,0,0,0.3))`;
+            el.style.webkitMaskImage = 'none';
+            el.style.maskImage = 'none';
+            prev.state = 'normal';
+          }
+        }
+      }
+    });
+
+    // ─── Desktop Pet State Machine ──────────────────────────
+    const petContainer = document.getElementById('pet-container');
+    const petDomRoot = document.getElementById('pet-dom-root');
+    let petEyeL, petEyeR;
+
+    let petEnabled = false;
+    let petState = 'idle';
+    let petX = 200;
+    let petDir = 1; // 1=right, -1=left
+    let petSpeed = 1.2;
+    let petSpecies = 'blob';
+    let petStateTimer = null;
+    let petAnimFrame = null;
+    let blinkTimer = null;
+
+    // Drag State
+    let isDraggingPet = false;
+    let dragOffsetX = 0;
+
+    const screenW = () => window.innerWidth;
+
+    function renderPetSpecies(species) {
+      if (petDomRoot.innerHTML !== '' && petSpecies === species) return;
+      petSpecies = species;
+
+      let html = '';
+      if (species === 'blob' || !species || species === 'default') {
+        html = `
+          <div class="pet-body">
+            <div class="pet-eyes">
+              <div class="pet-eye" id="pet-eye-l"></div>
+              <div class="pet-eye" id="pet-eye-r"></div>
+            </div>
+            <div class="pet-cheeks">
+              <div class="pet-cheek"></div>
+              <div class="pet-cheek"></div>
+            </div>
+          </div>
+          <div class="pet-feet">
+            <div class="pet-foot"></div>
+            <div class="pet-foot"></div>
+          </div>
+        `;
+      } else if (species === 'neko') {
+        html = `
+          <div class="pet-body neko">
+            <div class="neko-ear-l"></div>
+            <div class="neko-ear-r"></div>
+            <div class="pet-eyes">
+              <div class="pet-eye" id="pet-eye-l"></div>
+              <div class="pet-eye" id="pet-eye-r"></div>
+            </div>
+            <div class="neko-whiskers-l"><div></div><div></div></div>
+            <div class="neko-whiskers-r"><div></div><div></div></div>
+          </div>
+          <div class="neko-tail"></div>
+          <div class="pet-feet">
+            <div class="pet-foot"></div>
+            <div class="pet-foot"></div>
+          </div>
+        `;
+      } else if (species === 'mech') {
+        html = `
+          <div class="pet-body mech">
+            <div class="mech-antenna"></div>
+            <div class="mech-visor">
+              <div class="pet-eye mech-eye" id="pet-eye-l"></div>
+              <div class="pet-eye mech-eye" id="pet-eye-r"></div>
+            </div>
+          </div>
+          <div class="mech-treads">
+            <div class="mech-tread"></div>
+            <div class="mech-tread"></div>
+          </div>
+        `;
+      } else if (species === 'ai-core') {
+        html = `
+          <div class="pet-body ai-core">
+            <div class="ai-core-ring" id="ai-ring1"></div>
+            <div class="ai-core-ring" id="ai-ring2"></div>
+            <div class="ai-core-center" id="ai-center"></div>
+            <div class="ai-core-mouth" id="ai-mouth"></div>
+          </div>
+        `;
+      } else if (species === 'anime') {
+        html = `
+          <div class="pet-body anime">
+            <div class="anime-hair-back"></div>
+            <div class="anime-ribbon l"></div>
+            <div class="anime-ribbon r"></div>
+            <div class="anime-hair-bangs"></div>
+            <div class="anime-eyes">
+              <div class="anime-eye" id="pet-eye-l">
+                <div class="anime-eye-pupil" id="anime-pupil-l"></div>
+                <div class="anime-eye-highlight"></div>
+              </div>
+              <div class="anime-eye" id="pet-eye-r">
+                <div class="anime-eye-pupil" id="anime-pupil-r"></div>
+                <div class="anime-eye-highlight"></div>
+              </div>
+            </div>
+            <div class="anime-blush l" id="anime-blush-l"></div>
+            <div class="anime-blush r" id="anime-blush-r"></div>
+            <div class="anime-mouth" id="anime-mouth"></div>
+          </div>
+        `;
+      } else if (species === 'aira') {
+        html = `
+          <div class="pet-body aira" id="aira-root">
+            <div class="aira-aura"></div>
+            <div class="aira-torso"></div>
+            <div class="aira-neck"></div>
+            <div class="aira-head-pivot" id="aira-head-pivot">
+              <div class="aira-head">
+                <div class="aira-hair-back"></div>
+                <div class="aira-hair-side l"></div>
+                <div class="aira-hair-side r"></div>
+                <div class="aira-eyes">
+                  <div class="aira-eye" id="aira-eye-l">
+                    <div class="aira-iris">
+                      <div class="aira-eye-spec"></div>
+                    </div>
+                  </div>
+                  <div class="aira-eye" id="aira-eye-r">
+                    <div class="aira-iris">
+                      <div class="aira-eye-spec"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="aira-mouth" id="aira-mouth"></div>
+                <div class="aira-hair-bangs"></div>
+                <div class="aira-ribbon l"></div>
+                <div class="aira-ribbon r"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+
+
+
+      petDomRoot.innerHTML = html;
+      petEyeL = document.getElementById('pet-eye-l');
+      petEyeR = document.getElementById('pet-eye-r');
+    }
+
+    function setPetState(state) {
+      petState = state;
+      petContainer.className = 'pet-container ' + state + (petDir < 0 ? ' face-left' : '');
+    }
+
+    function petBlink() {
+      if (!petEyeL || !petEyeR) return;
+      petEyeL.classList.add('blinking');
+      petEyeR.classList.add('blinking');
+      setTimeout(() => {
+        if (petEyeL) petEyeL.classList.remove('blinking');
+        if (petEyeR) petEyeR.classList.remove('blinking');
+      }, 150);
+    }
+
+    function startBlinking() {
+      if (blinkTimer) clearInterval(blinkTimer);
+      blinkTimer = setInterval(() => {
+        if (petEnabled) petBlink();
+      }, 3000 + Math.random() * 2000);
+    }
+
+    function pickNextState() {
+      const r = Math.random();
+      if (r < 0.40) return 'idle';
+      if (r < 0.75) return 'walking';
+      return 'sitting';
+    }
+
+    function stateDuration() {
+      const rest = currentConfig?.pet?.restTime || 4;
+      return (rest * 500) + Math.random() * (rest * 1000);
+    }
+
+    function petTick() {
+      if (!petEnabled) return;
+
+      if (petState === 'walking' && !isDraggingPet) {
+        petX += petDir * petSpeed;
+        // Bounce off screen edges
+        if (petX > screenW() - 60) { petX = screenW() - 60; petDir = -1; }
+        if (petX < 10) { petX = 10; petDir = 1; }
+        petContainer.style.left = petX + 'px';
+        petContainer.className = 'pet-container walking' + (petDir < 0 ? ' face-left' : '');
+      }
+
+      petAnimFrame = requestAnimationFrame(petTick);
+    }
+
+    function startPetLoop() {
+      setPetState(pickNextState());
+
+      // Randomly decide walk direction
+      if (petState === 'walking' && Math.random() > 0.5) {
+        petDir *= -1;
+      }
+
+      petStateTimer = setTimeout(() => {
+        startPetLoop();
+      }, stateDuration());
+    }
+
+    function enablePet() {
+      petEnabled = true;
+      renderPetSpecies(currentConfig?.pet?.species || 'blob');
+      petContainer.style.display = 'block';
+      petX = Math.random() * (screenW() - 100) + 50;
+      petContainer.style.left = petX + 'px';
+      startBlinking();
+      startPetLoop();
+      petTick();
+    }
+
+    function disablePet() {
+      petEnabled = false;
+      petContainer.style.display = 'none';
+      if (petStateTimer) clearTimeout(petStateTimer);
+      if (petAnimFrame) cancelAnimationFrame(petAnimFrame);
+      if (blinkTimer) clearInterval(blinkTimer);
+    }
+
+    // Listen for pet config updates
+    window.overlayAPI.onUpdatePet((pet) => {
+      if (currentConfig) currentConfig.pet = pet;
+
+      // If we switched to AI Core, make sure it reacts to speech
+      if (pet.species === 'ai-core' && pet.enabled) {
+        // Logic for audio reactivity handled in its own pulse loop
+      }
+
+      if (pet && pet.enabled) {
+        if (pet.speed) petSpeed = pet.speed;
+
+        // Render new species if changed
+        if (pet.species) renderPetSpecies(pet.species);
+
+        // Inject Custom Colors
+        petContainer.style.setProperty('--pet-primary', pet.primaryColor || '#5b4cc4');
+        petContainer.style.setProperty('--pet-secondary', pet.secondaryColor || '#fd79a8');
+
+        // Handle Audio Visualizer
+        if (pet.species === 'ai-core' && pet.audioReactive === true) {
+          startAudioVisualizer();
+        } else {
+          stopAudioVisualizer();
+        }
+
+        // Handle Scale
+        petContainer.style.transform = `scale(${pet.scale || 1.0})`;
+        petContainer.style.transformOrigin = 'bottom center';
+
+        // Handle Theme
+        // We only want to remove theme classes without clipping the animation state classes
+        petContainer.classList.remove('pet-theme-neon', 'pet-theme-ghost', 'pet-theme-gold');
+        if (pet.theme && pet.theme !== 'default') {
+          petContainer.classList.add(`pet - theme - ${pet.theme} `);
+        }
+
+        if (!petEnabled) enablePet();
+      } else {
+        disablePet();
+      }
+    });
+
+    // ─── Audio Visualizer (AI Core) ─────────────────────────────
+    let audioCtx = null;
+    let analyser = null;
+    let audioStream = null;
+    let audioSource = null;
+    let isVisualizing = false;
+    let visualizerFrame = null;
+
+    async function startAudioVisualizer() {
+      if (isVisualizing) return;
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+
+        audioSource = audioCtx.createMediaStreamSource(audioStream);
+        audioSource.connect(analyser);
+
+        isVisualizing = true;
+        visualizeAudio();
+      } catch (err) {
+        console.error("Audio capture failed (Microphone denied or unavailable):", err);
+      }
+    }
+
+    function stopAudioVisualizer() {
+      if (!isVisualizing) return;
+      isVisualizing = false;
+      if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
+      if (audioSource) audioSource.disconnect();
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      if (audioStream) {
+        audioStream.getTracks().forEach(t => t.stop());
+        audioStream = null;
+      }
+
+      // Reset visual elements
+      const petBody = document.querySelector('.pet-body.ai-core');
+      if (petBody) {
+        petBody.style.transform = '';
+        petBody.style.filter = '';
+      }
+      const mouth = document.getElementById('ai-mouth');
+      if (mouth) mouth.style.height = '';
+    }
+
+    function visualizeAudio() {
+      if (!isVisualizing) return;
+
+      if (!analyser) return;
+
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      const smooth = currentConfig?.pet?.audioSmoothing ?? 80;
+      analyser.smoothingTimeConstant = (smooth / 100) * 0.95;
+
+      analyser.getByteFrequencyData(dataArray);
+
+      let sum = 0;
+      for (let i = 0; i < bufferLength; i++) { sum += dataArray[i]; }
+      let avg = sum / bufferLength;
+
+      const sens = (currentConfig?.pet?.audioSensitivity ?? 50) / 25;
+      avg = avg * sens;
+
+      const scaleBump = 1 + (avg / 255) * 0.6;
+      const brightness = 1 + (avg / 255) * 2;
+
+      const petBody = document.querySelector('.pet-body.ai-core');
+      const mouth = document.getElementById('ai-mouth');
+
+      if (petBody && mouth) {
+        petBody.style.transform = `scale(${scaleBump})`;
+        petBody.style.filter = `brightness(${brightness})`;
+
+        let mouthH = 4 + (avg / 255) * 20;
+        mouth.style.height = mouthH + 'px';
+      }
+
+      visualizerFrame = requestAnimationFrame(visualizeAudio);
+    }
+
+    // ─── Drag and Drop Events for Pet ─────────────
+    petContainer.addEventListener('mousedown', (e) => {
+      if (!petEnabled) return;
+      isDraggingPet = true;
+      dragOffsetX = e.clientX - petX;
+      setPetState('idle'); // Pause walking
+      if (petStateTimer) clearTimeout(petStateTimer);
+      petContainer.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isDraggingPet) {
+        petX = e.clientX - dragOffsetX;
+        if (petX < 0) petX = 0;
+        if (petX > screenW() - 60) petX = screenW() - 60;
+        petContainer.style.left = petX + 'px';
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDraggingPet) {
+        isDraggingPet = false;
+        petContainer.style.cursor = 'grab';
+        startPetLoop(); // Resume random walker loop
+      }
+    });
+
+    // ─── Drawing Mode ────────────────────────────────────────────
+    const drawCanvas = document.getElementById('drawing-canvas');
+    const ctx = drawCanvas.getContext('2d');
+    let isDrawing = false;
+    let drawX = 0, drawY = 0;
+    let dConfig = { color: '#00f3ff', size: 5 };
+
+    function resizeDrawingCanvas() {
+      // ... (rest of resizing logic) ...
+      const tempCanvas = document.createElement('canvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCanvas.width = drawCanvas.width;
+      tempCanvas.height = drawCanvas.height;
+      tempCtx.drawImage(drawCanvas, 0, 0);
+
+      drawCanvas.width = window.innerWidth;
+      drawCanvas.height = window.innerHeight;
+
+      // Restore drawing
+      ctx.drawImage(tempCanvas, 0, 0);
+
+      // Reset stroke styles because resizing clears them
+      applyDrawingStyles();
+    }
+
+    function applyDrawingStyles() {
+      ctx.lineWidth = dConfig.size;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = dConfig.color;
+      ctx.shadowBlur = dConfig.size * 2;
+      ctx.shadowColor = dConfig.color;
+    }
+
+    window.addEventListener('resize', resizeDrawingCanvas);
+    resizeDrawingCanvas(); // initial setup
+
+    drawCanvas.addEventListener('mousedown', (e) => {
+      isDrawing = true;
+      drawX = e.clientX;
+      drawY = e.clientY;
+    });
+
+    drawCanvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing) return;
+      const targetX = e.clientX;
+      const targetY = e.clientY;
+
+      ctx.beginPath();
+      ctx.moveTo(drawX, drawY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+
+      drawX = targetX;
+      drawY = targetY;
+    });
+
+    drawCanvas.addEventListener('mouseup', () => { isDrawing = false; });
+    drawCanvas.addEventListener('mouseout', () => { isDrawing = false; });
+
+    window.overlayAPI.onToggleDrawingMode((active) => {
+      if (active) {
+        drawCanvas.classList.add('active');
+        // Small glow animation effect to indicate it's active
+        document.body.style.boxShadow = 'inset 0 0 50px rgba(0, 243, 255, 0.2)';
+      } else {
+        drawCanvas.classList.remove('active');
+        document.body.style.boxShadow = 'none';
+        isDrawing = false;
+      }
+    });
+
+    window.overlayAPI.onClearDrawing(() => {
+      ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    });
+
+    window.overlayAPI.onUpdateDrawing((config) => {
+      dConfig = { ...dConfig, ...config };
+      applyDrawingStyles();
+    });
+
+
+
+    // ─── Particle Physics ────────────────────────────────────────
+    const pCanvas = document.getElementById('particle-canvas');
+    const pCtx = pCanvas.getContext('2d');
+
+    let particlesEnabled = false;
+    let particlesArray = [];
+    let pConfig = { count: 50, speed: 1.0, color: '#00f3ff' };
+
+    let mouse = { x: null, y: null, radius: 100 };
+    window.overlayAPI.onCursorMove((pos) => {
+      mouse.x = pos.x;
+      mouse.y = pos.y;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * pCanvas.width;
+        this.y = Math.random() * pCanvas.height;
+        this.size = Math.random() * 3 + 1;
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.density = (Math.random() * 30) + 1;
+
+        // Random drift direction
+        this.vx = (Math.random() - 0.5) * pConfig.speed;
+        this.vy = (Math.random() - 0.5) * pConfig.speed;
+      }
+
+      draw() {
+        pCtx.fillStyle = pConfig.color;
+        pCtx.beginPath();
+        pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Subtle glow
+        pCtx.shadowBlur = 10;
+        pCtx.shadowColor = pConfig.color;
+      }
+
+      update() {
+        // Natural drift
+        this.x += this.vx * pConfig.speed;
+        this.y += this.vy * pConfig.speed;
+
+        // Bounce off edges
+        if (this.x < 0 || this.x > pCanvas.width) this.vx = -this.vx;
+        if (this.y < 0 || this.y > pCanvas.height) this.vy = -this.vy;
+
+        // Cursor Repulsion Physics
+        let dx = mouse.x - this.x;
+        let dy = mouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < mouse.radius) {
+          let forceDirX = dx / distance;
+          let forceDirY = dy / distance;
+          let maxDistance = mouse.radius;
+          let force = (maxDistance - distance) / maxDistance;
+          let directionX = forceDirX * force * this.density;
+          let directionY = forceDirY * force * this.density;
+
+          this.x -= directionX;
+          this.y -= directionY;
+        }
+      }
+    }
+
+    function initParticles() {
+      particlesArray = [];
+      for (let i = 0; i < pConfig.count; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    let pAnimFrame;
+    function animateParticles() {
+      if (!particlesEnabled) {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        return;
+      }
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+        particlesArray[i].draw();
+      }
+      pAnimFrame = requestAnimationFrame(animateParticles);
+    }
+
+    function resizeParticles() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      if (particlesEnabled) initParticles();
+    }
+    window.addEventListener('resize', resizeParticles);
+    resizeParticles();
+
+    window.overlayAPI.onUpdateParticles((cfg) => {
+      const wasEnabled = particlesEnabled;
+      const countChanged = pConfig.count !== cfg.count;
+      pConfig = { ...pConfig, ...cfg };
+      particlesEnabled = cfg.enabled;
+
+      if (particlesEnabled) {
+        if (!wasEnabled || countChanged) {
+          initParticles();
+        }
+        if (!wasEnabled) {
+          animateParticles();
+        }
+      } else {
+        if (pAnimFrame) cancelAnimationFrame(pAnimFrame);
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      }
+    });
+
+
+  </script>
+</body>
+
+</html>
